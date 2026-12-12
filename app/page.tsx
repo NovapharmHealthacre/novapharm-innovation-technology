@@ -16,34 +16,30 @@ export default function HomePage() {
   return (
     <>
       <section className="hero hero--dark">
-        <NetworkCanvas />
         <div className="hero__grid shell">
           <Reveal className="hero__kicker">
-            <p>Pharmaceutical strategy & execution advisory</p>
             <span>India · UK · International</span>
           </Reveal>
           <Reveal className="hero__content" delay={0.06}>
             <h1>
-              Where pharmaceutical ambition becomes <em>executable strategy.</em>
+              Pharmaceutical strategy.<em>From planning to launch.</em>
             </h1>
           </Reveal>
           <Reveal className="hero__bottom" delay={0.14}>
             <p>
-              We advise pharmaceutical leaders on growth, portfolio, product development, technology transfer, market entry, commercial readiness, supply resilience, and digital operating models.
+              We help pharmaceutical teams choose which products to develop, where to launch and how to secure supply.
             </p>
             <div className="hero__actions">
               <Link className="button button--light" href="/expertise">
-                Explore our expertise <ArrowRight />
+                Explore expertise
               </Link>
-              <Link className="text-link text-link--light" href="/contact">
-                Discuss a decision <ArrowUpRight />
+              <Link className="button button--outline" href="/contact">
+                Contact us
               </Link>
             </div>
           </Reveal>
         </div>
-        <div className="hero__rail" aria-hidden="true">
-          <span>Choice</span><span>Evidence</span><span>Execution</span>
-        </div>
+        <NetworkCanvas />
       </section>
 
       <section className="section section--paper decision-section">
@@ -54,7 +50,7 @@ export default function HomePage() {
               <h2>Questions that change the direction of the business.</h2>
             </div>
             <p>
-              Leading advisory firms organise around the client&apos;s hardest decisions—not around a catalogue of services. That is now the organising principle of NIT.
+              We assess the evidence, compare options and identify the people and resources each decision will need.
             </p>
           </Reveal>
 
@@ -63,7 +59,6 @@ export default function HomePage() {
               <Reveal className="decision-card" delay={index * 0.035} key={decision}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <h3>{decision}</h3>
-                <ArrowUpRight />
               </Reveal>
             ))}
           </div>

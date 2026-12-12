@@ -1,11 +1,6 @@
 @layer utilities {
 @media (max-width: 1180px) {
     :root { --shell: min(100% - 44px, 1240px); }
-    .site-header__inner { grid-template-columns: 1fr auto; }
-    .site-header__nav, .header-cta { display: none; }
-    .menu-toggle { display: block; justify-self: end; }
-    .hero__grid { grid-template-columns: 1fr; }
-    .hero__bottom { grid-column: 1; }
     .section-heading--split, .statement-grid { grid-template-columns: 1fr 1fr; }
     .statement-grid > .eyebrow { grid-column: 1 / -1; }
     .horizon-intro { grid-template-columns: 1fr 1fr; }
@@ -16,21 +11,12 @@
   }
 
   @media (max-width: 900px) {
-    :root { --header: 72px; --shell: calc(100% - 32px); }
-    .brand { width: min(280px, 68vw); min-width: 0; }
-    .hero__grid { padding-top: 2rem; }
-    .hero__content h1, .page-hero__content h1, .article-hero__content h1, .manifesto-section h2 { font-size: 4.75rem; }
-    .section-heading h2, .horizon-intro h2, .statement-grid h2, .expertise-item__head h2, .engagement-callout h2, .cross-sector-section h2, .scope-section h2, .location-section h2, .direct-contact h2, .about-story h2, .insights-list__body h2, .site-footer__lead h2 { font-size: 4rem; }
-    .capability-explorer__panel h3 { font-size: 4rem; }
-    .geography-section__title h2 { font-size: 4.5rem; }
-    .hero__bottom { grid-template-columns: 1fr; gap: 2rem; }
-    .hero__rail { display: none; }
+    :root { --header: 48px; --shell: calc(100% - 40px); --title: 2.75rem; --heading: 2.25rem; --subheading: 1.75rem; }
     .section-heading--split, .statement-grid, .horizon-intro, .geography-section__grid, .engagement-callout__grid, .cross-sector-section__grid, .scope-section__grid, .location-section__grid, .direct-contact__grid, .about-story__grid, .site-footer__lead { grid-template-columns: 1fr; }
     .decision-grid { grid-template-columns: repeat(2, 1fr); }
     .capability-explorer { grid-template-columns: 1fr; }
     .capability-explorer__nav { border-right: 0; display: grid; grid-template-columns: repeat(2, 1fr); }
     .capability-explorer__nav button { border-right: 1px solid var(--line-light); }
-    .capability-explorer__panel-wrap { min-height: 650px; }
     .horizon-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .horizon-map__stage { min-height: 150px; border-bottom: 1px solid var(--line); }
     .horizon-map__stage:nth-child(2n) { border-right: 1px solid var(--line); }
@@ -42,13 +28,6 @@
     .insight-grid { grid-template-columns: 1fr; }
     .insight-card--feature { grid-row: auto; min-height: 620px; }
     .manifesto-section .shell { grid-template-columns: 1fr; }
-    .page-hero__grid { grid-template-columns: 1fr; }
-    .page-hero__meta { min-height: auto; flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 1.2rem; }
-    .page-hero__meta > span { font-size: 2rem; }
-    .hero__content h1, .page-hero__content h1, .article-hero__content h1, .manifesto-section h2 { font-size: 3.75rem; }
-    .section-heading h2, .horizon-intro h2, .statement-grid h2, .expertise-item__head h2, .engagement-callout h2, .cross-sector-section h2, .scope-section h2, .location-section h2, .direct-contact h2, .about-story h2, .insights-list__body h2, .site-footer__lead h2 { font-size: 3.25rem; }
-    .capability-explorer__panel h3, .geography-section__title h2 { font-size: 3.5rem; }
-    .article-section h2, .sector-detail h2, .approach-step h2 { font-size: 2.75rem; }
     .expertise-item__body { margin-left: 0; grid-template-columns: 1fr 1fr; }
     .expertise-item__statement { grid-column: 1 / -1; }
     .sector-detail-grid { grid-template-columns: 1fr; }
@@ -60,28 +39,37 @@
     .article-hero__meta { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line-light); padding: 0 0 1rem; }
     .article-body aside { position: static; }
     .project-brief__head { grid-template-columns: 1fr; gap: 2rem; }
-    .site-footer__lead .footer-cta { justify-self: start; width: 220px; }
+    .site-footer__lead .footer-cta { justify-self: start; }
     .site-footer__grid { grid-template-columns: 1fr 1fr; }
     .site-footer__grid > div:first-child { grid-column: 1 / -1; }
     .site-footer__grid > div:last-child { grid-column: auto; }
   }
 
   @media (max-width: 620px) {
-    .section { padding-block: 5.5rem; }
-    .hero { min-height: 920px; }
-    .hero__kicker { align-items: flex-start; gap: 1rem; }
-    .hero__kicker span { text-align: right; }
-    .mobile-menu nav a { grid-template-columns: 36px minmax(0, 1fr); font-size: 2.25rem; }
-    .hero__content h1, .page-hero__content h1, .article-hero__content h1, .manifesto-section h2 { font-size: 2.75rem; line-height: 1; }
-    .section-heading h2, .horizon-intro h2, .statement-grid h2, .expertise-item__head h2, .engagement-callout h2, .cross-sector-section h2, .scope-section h2, .location-section h2, .direct-contact h2, .about-story h2, .insights-list__body h2, .site-footer__lead h2 { font-size: 2.5rem; line-height: 1.02; }
-    .capability-explorer__panel h3, .geography-section__title h2 { font-size: 2.75rem; }
-    .article-section h2, .sector-detail h2, .approach-step h2, .related-insights__grid h3, .insight-card__body h3 { font-size: 2.25rem; }
+    :root { --title: 2.125rem; --heading: 1.875rem; --subheading: 1.5rem; }
+    .hero__grid { gap: 1rem; padding-top: 2.5rem; }
+    .hero__content h1 { line-height: 1.1; }
+    .hero__bottom p, .page-hero__content > p, .article-hero__content p { font-size: 1.125rem; }
+    .hero__actions { gap: .65rem; }
+    .hero__actions .button { font-size: .9375rem; padding-inline: 1rem; }
+    .page-hero { padding-block: calc(var(--header) + 3rem) 3rem; }
+    .decision-card { gap: 1rem; padding: 1.5rem; }
     .direct-contact__email { font-size: 1.65rem; }
     .decision-grid { grid-template-columns: 1fr; }
-    .decision-card { min-height: 260px; }
-    .capability-explorer__nav { grid-template-columns: 1fr; }
-    .capability-explorer__nav button { border-right: 0; }
-    .capability-explorer__panel-wrap { min-height: 760px; }
+    .capability-explorer__nav { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: .5rem; padding: .4rem; }
+    .capability-explorer__nav button {
+      flex: 0 0 auto;
+      width: auto;
+      min-height: 44px;
+      display: flex;
+      scroll-snap-align: center;
+      border: 1px solid var(--line-light);
+      padding-inline: 1rem;
+      border-radius: 99rem;
+    }
+    .capability-explorer__nav button[aria-selected="true"] { color: var(--ink); background: var(--white); }
+    .capability-explorer__nav button:last-child { border: 1px solid var(--line-light); }
+    .capability-explorer__nav button :is(svg,span) { display: none; }
     .capability-explorer__panel { padding: 2rem 1.2rem; }
     .capability-explorer__detail { grid-template-columns: 1fr; gap: 2rem; }
     .sector-row { grid-template-columns: 32px 1fr 22px; gap: 1rem; }
@@ -108,14 +96,71 @@
     .not-found__grid > p { font-size: 3rem; }
   }
 
+  @media (max-width: 365px) {
+    :root { --title: 1.875rem; --heading: 1.625rem; }
+    .hero__actions .button { font-size: .875rem; padding-inline: .875rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes rise {
+      from { opacity: 0; translate: 0 var(--rise-distance, 24px); }
+      to { opacity: 1; translate: 0 0; }
+    }
+    [data-reveal="entered"]:not(:focus-within),
+    .hero__grid [data-reveal]:not(:focus-within),
+    .page-hero [data-reveal]:not(:focus-within) {
+      animation: rise .78s cubic-bezier(.28,.08,.12,1) backwards;
+    }
+    .hero__grid, .page-hero { --rise-distance: 14px; }
+    .capability-explorer__panel {
+      --rise-distance: 10px;
+      animation: rise .32s var(--ease-out) backwards;
+    }
+    .mobile-menu {
+      clip-path: inset(0);
+      transition: clip-path .42s cubic-bezier(.4,0,.6,1);
+    }
+    .mobile-menu[inert] {
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path .26s cubic-bezier(.4,0,.6,1), visibility 0s .26s;
+    }
+    .mobile-menu:where(:not([inert])) nav a:where(:not(:focus)) {
+      --rise-distance: -10px;
+      animation: rise .32s ease .08s backwards;
+    }
+    .mobile-menu nav a:nth-child(2) { animation-delay: .1s; }
+    .mobile-menu nav a:nth-child(3) { animation-delay: .12s; }
+    .mobile-menu nav a:nth-child(4) { animation-delay: .14s; }
+    .mobile-menu nav a:nth-child(5) { animation-delay: .16s; }
+    .button:hover svg, .arrow-link:hover svg { transform: translateX(3px); }
+    :is(.button,.header-cta,.footer-cta,.mobile-menu__cta):active { transform: scale(.97); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
 
+  @media (forced-colors: active) {
+    .capability-explorer__nav [aria-selected="true"] { border: 2px solid Highlight; }
+    :is(.header-cta, .mobile-menu__cta, .menu-toggle, .footer-cta) { border: 1px solid ButtonText; }
+    :focus-visible { outline: 2px solid Highlight; }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header, .site-header.has-dark-hero { background: white; backdrop-filter: none; }
+  }
+
+  @media (scripting: none) {
+    .network-canvas, .menu-toggle, .capability-explorer { display: none; }
+    .site-header { position: static; height: auto; }
+    .site-header__inner { flex-wrap: wrap; gap: .5rem; padding-block: .5rem; }
+    .site-header__nav { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+    .header-cta { display: inline-flex; }
+    .hero { padding-block: 0 3rem; }
+  }
+
   @media print {
-    .site-header, .site-footer, .network-canvas, .button, .arrow-link { display: none !important; }
     body { background: white; color: black; }
-    .page-hero, .article-hero, .section { background: white !important; color: black !important; padding: 2rem 0; }
   }
 }

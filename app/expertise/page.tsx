@@ -41,7 +41,7 @@ export default function ExpertisePage() {
                 <div className="expertise-item__head">
                   <span>{capability.index}</span>
                   <div>
-                    <h2>{capability.title}</h2>
+                    <h2 id={capability.id}>{capability.title}</h2>
                     <p>{capability.short}</p>
                   </div>
                 </div>
