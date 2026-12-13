@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Brand } from "@/components/brand";
-import { ArrowUpRight, Close, Menu } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
 import { navigation, site } from "@/data/site";
 
 export function SiteHeader() {
@@ -54,9 +54,7 @@ export function SiteHeader() {
         <Link className="header-cta" href="/contact">Start a conversation <ArrowUpRight /></Link>
         <button ref={toggle} className="menu-toggle" type="button" aria-expanded={menuOpen}
           aria-controls="mobile-menu" aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          onClick={() => setOpenPath(menuOpen ? null : pathname)}>
-          {menuOpen ? <Close /> : <Menu />}
-        </button>
+          onClick={() => setOpenPath(menuOpen ? null : pathname)} />
       </div>
       <div id="mobile-menu" className="mobile-menu" inert={!menuOpen}>
         <div className="mobile-menu__inner shell">

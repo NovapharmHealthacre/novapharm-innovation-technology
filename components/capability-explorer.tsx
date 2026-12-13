@@ -6,8 +6,27 @@ import { ArrowLink } from "@/components/arrow-link";
 import { ArrowRight } from "@/components/icons";
 
 export function CapabilityExplorer() {
-  const [activeId, setActiveId] = useState(capabilities[0]?.id ?? "");
-  const active = capabilities.find((item) => item.id === activeId) ?? capabilities[0];
+  const [selection, setSelection] = useState<{
+    index: number;
+    direction?: "forward" | "back";
+  }>({ index: 0 });
+  const active = capabilities[selection.index];
+
+  // Centre the selected pill within its own scroll port. Scrolling the whole
+  // document would pull a reader away from the content they are comparing.
+  const select = (index: number, tab: HTMLButtonElement) => {
+    if (index !== selection.index) {
+      setSelection({ index, direction: index > selection.index ? "forward" : "back" });
+    }
+    const rail = tab.parentElement;
+    if (!rail || rail.scrollWidth <= rail.clientWidth) return;
+    const item = tab.getBoundingClientRect();
+    const bounds = rail.getBoundingClientRect();
+    rail.scrollBy({
+      left: item.left - bounds.left + (item.width - bounds.width) / 2,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
 
   const selectFromKeyboard = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const lastIndex = capabilities.length - 1;
@@ -23,13 +42,12 @@ export function CapabilityExplorer() {
 
     if (nextIndex === null) return;
     event.preventDefault();
-    const next = capabilities[nextIndex];
-    if (!next) return;
-    setActiveId(next.id);
-    event.currentTarget.parentElement
+    const next = event.currentTarget.parentElement
       ?.querySelectorAll<HTMLButtonElement>("[role='tab']")
-      .item(nextIndex)
-      .focus();
+      .item(nextIndex);
+    if (!next) return;
+    next.focus({ preventScroll: true });
+    select(nextIndex, next);
   };
 
   if (!active) return null;
@@ -46,7 +64,7 @@ export function CapabilityExplorer() {
             aria-controls="capability-panel"
             aria-selected={active.id === capability.id}
             tabIndex={active.id === capability.id ? 0 : -1}
-            onClick={() => setActiveId(capability.id)}
+            onClick={(event) => select(index, event.currentTarget)}
             onKeyDown={(event) => selectFromKeyboard(event, index)}
           >
             <span>{capability.index}</span>
@@ -60,6 +78,7 @@ export function CapabilityExplorer() {
         <div
           className="capability-explorer__panel"
           key={active.id}
+          data-direction={selection.direction}
           role="tabpanel"
           id="capability-panel"
           aria-labelledby={`tab-${active.id}`}

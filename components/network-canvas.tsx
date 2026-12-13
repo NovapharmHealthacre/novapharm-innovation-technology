@@ -90,16 +90,30 @@ export function NetworkCanvas() {
     const supported = "ResizeObserver" in window && "IntersectionObserver" in window;
     const start = performance.now();
     let frame = 0;
+    let scrollTurn = 0;
     let visible = true;
     let width = 0;
     let height = 0;
     const draw = () => {
-      const progress = !supported || media.matches ? 1 : Math.min(1, (performance.now() - start) / 2900);
-      drawHelix(ctx, width, height, 0.55 - 1.6 * (1 - progress) ** 3);
-      if (progress < 1 && visible) frame = requestAnimationFrame(draw);
+      frame = 0;
+      if (!visible || !width || !height) return;
+      const still = !supported || media.matches;
+      const progress = still ? 1 : Math.min(1, (performance.now() - start) / 2200);
+      // Rotate the projected helix itself as it leaves the viewport. Once the
+      // entrance finishes, only a visible scroll or a resize can request paint.
+      drawHelix(ctx, width, height, 0.55 - 1.6 * (1 - progress) ** 3 + (still ? 0 : scrollTurn));
+      if (progress < 1) frame = requestAnimationFrame(draw);
+    };
+    const scroll = () => {
+      if (!visible || media.matches) return;
+      const next = Math.max(0, Math.min(1, window.scrollY / Math.max(1, window.innerHeight))) * 0.88;
+      if (next === scrollTurn) return;
+      scrollTurn = next;
+      if (!frame) frame = requestAnimationFrame(draw);
     };
     const refresh = () => {
       cancelAnimationFrame(frame);
+      frame = 0;
       if (!visible) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.clientWidth;
@@ -108,7 +122,8 @@ export function NetworkCanvas() {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw();
+      if (supported) scroll();
+      if (!frame) draw();
     };
     if (!supported) {
       refresh();
@@ -122,11 +137,13 @@ export function NetworkCanvas() {
     resize.observe(canvas);
     observer.observe(canvas);
     media.addEventListener("change", refresh);
+    window.addEventListener("scroll", scroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
       observer.disconnect();
       media.removeEventListener("change", refresh);
+      window.removeEventListener("scroll", scroll);
     };
   }, []);
   return <div className="network-canvas" aria-hidden="true"><canvas ref={ref} /></div>;
