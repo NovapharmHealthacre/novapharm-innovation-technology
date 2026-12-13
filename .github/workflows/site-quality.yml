@@ -64,3 +64,39 @@ jobs:
             validation-report.txt
             export-diagnostics.txt
           if-no-files-found: warn
+
+  browser-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      options: --shm-size=1gb
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+      - name: Build a static review copy
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          npm ci --prefix tests/browser --ignore-scripts
+      - name: Check responsive typography, menu and tabs in Chromium and WebKit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 5859 --bind 127.0.0.1 --directory out >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry-connrefused --retry 10 --retry-delay 1 http://127.0.0.1:5859/ >/dev/null
+          node tests/browser/layout.mjs
+      - name: Keep public preview captures and geometry
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-review
+          path: browser-review
+          retention-days: 14
+          if-no-files-found: warn
