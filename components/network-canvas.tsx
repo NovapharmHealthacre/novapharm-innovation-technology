@@ -2,144 +2,149 @@
 
 import { useEffect, useRef } from "react";
 
-type Node = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  phase: number;
-};
+type Point = { x: number; y: number; z: number };
+type Part = { depth: number; paint: () => void };
+
+// Project two opposing helices, with a single light source above the viewer.
+// Draw the far side first so that the two strands pass behind one another.
+function drawHelix(ctx: CanvasRenderingContext2D, width: number, height: number, turn: number) {
+  const radius = height * 0.31;
+  const pitch = radius * 4.2;
+  const step = pitch / 16;
+  const count = Math.ceil((width / 2 + radius) / step);
+  const parts: Part[] = [];
+  ctx.clearRect(0, 0, width, height);
+
+  function point(i: number, strand: number): Point {
+    const angle = i * Math.PI / 8 + strand * Math.PI + turn;
+    const z = Math.sin(angle);
+    const x = i * step;
+    return {
+      x: width / 2 + x + radius * z * 0.28,
+      y: height / 2 + radius * Math.cos(angle) - x * height * 0.29 / width,
+      z,
+    };
+  }
+
+  const sphereSize = (z: number) => radius * (0.147 + z * 0.038);
+
+  function join(a: Point, b: Point, thin: boolean) {
+    // Do not render a bond through a nearer sphere at the ends of the strand.
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    const lead = sphereSize(a.z) * 0.91, tail = sphereSize(b.z) * 0.91;
+    if (length <= lead + tail) return;
+    const dx = (b.x - a.x) / length, dy = (b.y - a.y) / length;
+    const depth = (a.z + b.z) / 2;
+    parts.push({depth: depth - 0.12, paint: () => {
+      ctx.beginPath();
+      ctx.moveTo(a.x + lead * dx, a.y + lead * dy);
+      ctx.lineTo(b.x - tail * dx, b.y - tail * dy);
+      ctx.lineCap = "round";
+      ctx.lineWidth = radius * (thin ? 0.048 : 0.11);
+      ctx.strokeStyle = thin ? "#62535d" : "#92404c";
+      ctx.stroke();
+      ctx.lineWidth *= 0.27;
+      ctx.strokeStyle = "rgba(255,245,240,.62)";
+      ctx.stroke();
+    }});
+  }
+
+  function sphere({x,y,z}: Point, red: boolean) {
+    const r = sphereSize(z);
+    parts.push({depth: z, paint: () => {
+      const light = ctx.createRadialGradient(x - r * 0.35, y - r * 0.45, 0, x, y, r);
+      light.addColorStop(0, "#ffffff");
+      light.addColorStop(0.17, red ? "#ffaea3" : "#fff4ee");
+      light.addColorStop(0.46, red ? "#ef3543" : "#b3bac7");
+      light.addColorStop(0.84, red ? "#68071b" : "#424755");
+      light.addColorStop(1, red ? "#fa5961" : "#e6d6d5");
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = light;
+      ctx.fill();
+    }});
+  }
+
+  for (let i = -count; i <= count; i++) {
+    const a = point(i, 0), b = point(i, 1);
+    join(a, b, true);
+    join(a, point(i + 1, 0), false);
+    join(b, point(i + 1, 1), false);
+    sphere(a, true);
+    sphere(b, false);
+  }
+  for (const part of parts.sort((a,b) => a.depth - b.depth)) {
+    ctx.globalAlpha = Math.min(1, 0.79 + part.depth * 0.26);
+    part.paint();
+  }
+  ctx.globalAlpha = 1;
+}
 
 export function NetworkCanvas() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
+  const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const context = canvas.getContext("2d");
-    if (!context) return;
-
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)");
+    const supported = "ResizeObserver" in window && "IntersectionObserver" in window;
+    const start = performance.now();
+    let frame = 0;
+    let scrollTurn = 0;
+    let visible = true;
     let width = 0;
     let height = 0;
-    let frame = 0;
-    let animation = 0;
-    let nodes: Node[] = [];
-    const pointer = { x: -1000, y: -1000 };
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.max(28, Math.min(68, Math.floor((width * height) / 18000)));
-      nodes = Array.from({ length: count }, (_, index) => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: (Math.random() - 0.5) * 0.18,
-        radius: index % 9 === 0 ? 2.3 : 1.2,
-        phase: Math.random() * Math.PI * 2,
-      }));
-    };
-
     const draw = () => {
-      frame += 1;
-      context.clearRect(0, 0, width, height);
-
-      const gradient = context.createRadialGradient(width * 0.72, height * 0.42, 0, width * 0.72, height * 0.42, Math.max(width, height) * 0.68);
-      gradient.addColorStop(0, "rgba(183, 33, 45, 0.12)");
-      gradient.addColorStop(0.55, "rgba(183, 33, 45, 0.025)");
-      gradient.addColorStop(1, "rgba(183, 33, 45, 0)");
-      context.fillStyle = gradient;
-      context.fillRect(0, 0, width, height);
-
-      for (const node of nodes) {
-        if (!media.matches) {
-          node.x += node.vx;
-          node.y += node.vy;
-          if (node.x < -20) node.x = width + 20;
-          if (node.x > width + 20) node.x = -20;
-          if (node.y < -20) node.y = height + 20;
-          if (node.y > height + 20) node.y = -20;
-        }
-      }
-
-      for (let i = 0; i < nodes.length; i += 1) {
-        const a = nodes[i];
-        if (!a) continue;
-        for (let j = i + 1; j < nodes.length; j += 1) {
-          const b = nodes[j];
-          if (!b) continue;
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const distance = Math.hypot(dx, dy);
-          if (distance < 145) {
-            context.beginPath();
-            context.strokeStyle = `rgba(255,255,255,${0.11 * (1 - distance / 145)})`;
-            context.lineWidth = 0.7;
-            context.moveTo(a.x, a.y);
-            context.lineTo(b.x, b.y);
-            context.stroke();
-          }
-        }
-      }
-
-      const signalIndex = Math.floor(frame / 95) % Math.max(nodes.length, 1);
-      nodes.forEach((node, index) => {
-        const pointerDistance = Math.hypot(node.x - pointer.x, node.y - pointer.y);
-        const isSignal = index === signalIndex;
-        const pulse = 0.5 + Math.sin(frame * 0.025 + node.phase) * 0.5;
-        context.beginPath();
-        context.fillStyle = isSignal
-          ? `rgba(239, 74, 82, ${0.72 + pulse * 0.28})`
-          : pointerDistance < 120
-            ? "rgba(255,255,255,0.82)"
-            : "rgba(255,255,255,0.42)";
-        context.arc(node.x, node.y, isSignal ? node.radius + 2.2 + pulse * 1.5 : node.radius, 0, Math.PI * 2);
-        context.fill();
-      });
-
-      if (!media.matches) animation = window.requestAnimationFrame(draw);
+      frame = 0;
+      if (!visible || !width || !height) return;
+      const still = !supported || media.matches;
+      const progress = still ? 1 : Math.min(1, (performance.now() - start) / 2200);
+      // Rotate the projected helix itself as it leaves the viewport. Once the
+      // entrance finishes, only a visible scroll or a resize can request paint.
+      drawHelix(ctx, width, height, 0.55 - 1.6 * (1 - progress) ** 3 + (still ? 0 : scrollTurn));
+      if (progress < 1) frame = requestAnimationFrame(draw);
     };
-
-    const onPointerMove = (event: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
+    const scroll = () => {
+      if (!visible || media.matches) return;
+      const next = Math.max(0, Math.min(1, window.scrollY / Math.max(1, window.innerHeight))) * 0.88;
+      if (next === scrollTurn) return;
+      scrollTurn = next;
+      if (!frame) frame = requestAnimationFrame(draw);
     };
-    const onPointerLeave = () => {
-      pointer.x = -1000;
-      pointer.y = -1000;
+    const refresh = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (!visible) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      if (!width || !height) return;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (supported) scroll();
+      if (!frame) draw();
     };
-
-    resize();
-    draw();
-    window.addEventListener("resize", resize);
-    canvas.addEventListener("pointermove", onPointerMove);
-    canvas.addEventListener("pointerleave", onPointerLeave);
-    const onPreference = () => {
-      window.cancelAnimationFrame(animation);
-      draw();
-    };
-    media.addEventListener("change", onPreference);
-
+    if (!supported) {
+      refresh();
+      return;
+    }
+    const resize = new ResizeObserver(refresh);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? true;
+      refresh();
+    });
+    resize.observe(canvas);
+    observer.observe(canvas);
+    media.addEventListener("change", refresh);
+    window.addEventListener("scroll", scroll, { passive: true });
     return () => {
-      window.cancelAnimationFrame(animation);
-      window.removeEventListener("resize", resize);
-      canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("pointerleave", onPointerLeave);
-      media.removeEventListener("change", onPreference);
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      observer.disconnect();
+      media.removeEventListener("change", refresh);
+      window.removeEventListener("scroll", scroll);
     };
   }, []);
-
-  return (
-    <div className="network-canvas" aria-hidden="true">
-      <canvas ref={canvasRef} />
-    </div>
-  );
+  return <div className="network-canvas" aria-hidden="true"><canvas ref={ref} /></div>;
 }

@@ -1,14 +1,32 @@
 "use client";
 
 import { type KeyboardEvent, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { capabilities } from "@/data/site";
+import { ArrowLink } from "@/components/arrow-link";
 import { ArrowRight } from "@/components/icons";
 
 export function CapabilityExplorer() {
-  const [activeId, setActiveId] = useState(capabilities[0]?.id ?? "");
-  const active = capabilities.find((item) => item.id === activeId) ?? capabilities[0];
-  const reduceMotion = useReducedMotion();
+  const [selection, setSelection] = useState<{
+    index: number;
+    direction?: "forward" | "back";
+  }>({ index: 0 });
+  const active = capabilities[selection.index];
+
+  // Centre the selected pill within its own scroll port. Scrolling the whole
+  // document would pull a reader away from the content they are comparing.
+  const select = (index: number, tab: HTMLButtonElement) => {
+    if (index !== selection.index) {
+      setSelection({ index, direction: index > selection.index ? "forward" : "back" });
+    }
+    const rail = tab.parentElement;
+    if (!rail || rail.scrollWidth <= rail.clientWidth) return;
+    const item = tab.getBoundingClientRect();
+    const bounds = rail.getBoundingClientRect();
+    rail.scrollBy({
+      left: item.left - bounds.left + (item.width - bounds.width) / 2,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
 
   const selectFromKeyboard = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const lastIndex = capabilities.length - 1;
@@ -24,13 +42,12 @@ export function CapabilityExplorer() {
 
     if (nextIndex === null) return;
     event.preventDefault();
-    const next = capabilities[nextIndex];
-    if (!next) return;
-    setActiveId(next.id);
-    event.currentTarget.parentElement
+    const next = event.currentTarget.parentElement
       ?.querySelectorAll<HTMLButtonElement>("[role='tab']")
-      .item(nextIndex)
-      .focus();
+      .item(nextIndex);
+    if (!next) return;
+    next.focus({ preventScroll: true });
+    select(nextIndex, next);
   };
 
   if (!active) return null;
@@ -44,10 +61,10 @@ export function CapabilityExplorer() {
             key={capability.id}
             role="tab"
             id={`tab-${capability.id}`}
-            aria-controls={`panel-${capability.id}`}
+            aria-controls="capability-panel"
             aria-selected={active.id === capability.id}
             tabIndex={active.id === capability.id ? 0 : -1}
-            onClick={() => setActiveId(capability.id)}
+            onClick={(event) => select(index, event.currentTarget)}
             onKeyDown={(event) => selectFromKeyboard(event, index)}
           >
             <span>{capability.index}</span>
@@ -58,38 +75,35 @@ export function CapabilityExplorer() {
       </div>
 
       <div className="capability-explorer__panel-wrap">
-        <AnimatePresence mode="wait">
-          <motion.div
-            className="capability-explorer__panel"
-            key={active.id}
-            role="tabpanel"
-            id={`panel-${active.id}`}
-            aria-labelledby={`tab-${active.id}`}
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
-            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <p className="capability-explorer__number">{active.index}</p>
-            <h3>{active.title}</h3>
-            <p className="capability-explorer__short">{active.short}</p>
-            <p>{active.statement}</p>
-            <div className="capability-explorer__detail">
-              <div>
-                <h4>Questions we help answer</h4>
-                <ul>
-                  {active.questions.map((question) => <li key={question}>{question}</li>)}
-                </ul>
-              </div>
-              <div>
-                <h4>Typical outputs</h4>
-                <ul>
-                  {active.deliverables.map((deliverable) => <li key={deliverable}>{deliverable}</li>)}
-                </ul>
-              </div>
+        <div
+          className="capability-explorer__panel"
+          key={active.id}
+          data-direction={selection.direction}
+          role="tabpanel"
+          id="capability-panel"
+          aria-labelledby={`tab-${active.id}`}
+        >
+          <p className="capability-explorer__number">{active.index}</p>
+          <h3>
+            <ArrowLink className="arrow-link--light" href={`/expertise/#${active.id}`}>{active.title}</ArrowLink>
+          </h3>
+          <p className="capability-explorer__short">{active.short}</p>
+          <p>{active.statement}</p>
+          <div className="capability-explorer__detail">
+            <div>
+              <h4>Questions we help answer</h4>
+              <ul>
+                {active.questions.map((question) => <li key={question}>{question}</li>)}
+              </ul>
             </div>
-          </motion.div>
-        </AnimatePresence>
+            <div>
+              <h4>Typical outputs</h4>
+              <ul>
+                {active.deliverables.map((deliverable) => <li key={deliverable}>{deliverable}</li>)}
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

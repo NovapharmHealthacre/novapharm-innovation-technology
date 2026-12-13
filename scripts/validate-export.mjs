@@ -86,6 +86,12 @@ for (const file of htmlFiles) {
 
   if (!/<html[^>]+lang="en"/i.test(html)) fail(`${relative}: missing lang=en`);
   if (!/<main\b/i.test(html)) fail(`${relative}: missing main landmark`);
+  if (!html.includes('href="#main-content"') || !html.includes('<main id="main-content"')) {
+    fail(`${relative}: missing keyboard bypass link or matching main landmark`);
+  }
+  if (!html.includes('aria-controls="mobile-menu"') || !html.includes('id="mobile-menu"')) {
+    fail(`${relative}: navigation toggle must reference an existing menu`);
+  }
   if (!/<h1\b/i.test(html) && relative !== "404.html") fail(`${relative}: missing h1`);
   if (!/<link[^>]+rel="canonical"/i.test(html) && relative !== "404.html") fail(`${relative}: missing canonical URL`);
   if (!/<meta[^>]+name="description"/i.test(html) && relative !== "404.html") fail(`${relative}: missing meta description`);
@@ -95,6 +101,10 @@ for (const file of htmlFiles) {
 }
 
 const homepage = await readFile(path.join(out, "index.html"), "utf8");
+if (!homepage.includes('role="tablist"') || !homepage.includes('role="tabpanel"') ||
+    !homepage.includes('aria-controls="capability-panel"') || !homepage.includes('id="capability-panel"')) {
+  fail("Homepage capabilities must link real tabs to the shared panel.");
+}
 if (!homepage.includes("site-header has-dark-hero")) fail("Homepage does not expose the dark-hero navigation contrast state");
 if (!homepage.includes('type="button"') || !homepage.includes('aria-label="Open navigation"')) fail("Homepage mobile navigation control is incomplete");
 
