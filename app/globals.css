@@ -7,3 +7,53 @@
 @import "../styles/components-4.css";
 @import "../styles/components-5.css";
 @import "../styles/utilities-1.css";
+
+/* NovaPharm | Shared reading and interaction defaults, December 2026 */
+:root {
+  --np-reading-font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --np-reading-width: 68ch;
+  --np-accent-ink: #68101f;
+  --np-control-focus: #075ec6;
+  --np-print-rule: #dedcd5;
+  scroll-padding-block-start: 6rem;
+}
+html body { font-family: var(--np-reading-font); -webkit-text-size-adjust: 100%; }
+:where(main, #portal-content, article) :is(h1, h2, h3) { text-wrap: balance; overflow-wrap: anywhere; }
+:where(main, #portal-content) :is(p, li, dd, figcaption) { text-wrap: pretty; }
+:where(main, #portal-content) :is(time, td, dd, output) { font-variant-numeric: tabular-nums; }
+:where(article, main, footer, #portal-content) :is(p, li, dd) a { text-underline-offset: .17em; text-decoration-thickness: .075em; }
+:where(main, article, #portal-content) :is(fieldset, form, details, figure, input, select, textarea) { min-inline-size: 0; }
+html body :is(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--np-control-focus); outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+:where(main, #portal-content) :is(a, button, summary) { touch-action: manipulation; }
+@media (pointer: coarse), (max-width: 768px) {
+  html body :is(textarea, select, input:not([type=checkbox],[type=radio],[type=range],[type=hidden])) { font-size: max(1rem, 16px); }
+  :where(main, #portal-content, header, dialog) :is(button, input[type=submit], summary, select) { min-block-size: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root, body, body :is(main, nav, dialog, [role=region]) { scroll-behavior: auto !important; }
+  body :is(button, a, summary, input, select, dialog, details, [role=button]) { transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  html body :is(button, input, select, textarea, [role=button]) { border: 1px solid ButtonText; }
+  html body :focus-visible { outline-color: Highlight !important; box-shadow: none !important; }
+}
+@media print {
+  h1, h2, h3, summary { break-after: avoid; }
+  tr, figure, blockquote { break-inside: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  thead { display: table-header-group; }
+}
+/* Advisory practice */
+.site-header .site-header__nav a, .site-header .header-cta, .hero .hero__actions .button, .mobile-menu a { min-block-size: 44px; display: inline-flex; align-items: center; }
+main .hero__content h1, main .section-heading h2 { letter-spacing: -.04em; line-height: 1.08; }
+main .section-heading p, main .decision-card p { line-height: 1.58; max-inline-size: 62ch; }
+main .hero__actions { flex-wrap: wrap; gap: .75rem; }
+main .decision-card { min-inline-size: 0; overflow-wrap: anywhere; }
+@media(max-width: 600px) {
+  main .hero__content h1 { font-size: clamp(2.1rem,9vw,3.25rem); }
+  main .hero__actions .button { max-width: 100%; white-space: normal; text-align: center; }
+  main .decision-grid { grid-template-columns: minmax(0,1fr); }
+}
